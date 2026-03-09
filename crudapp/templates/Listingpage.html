@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Management System</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'crudapp:user_list' %}">User Management</a>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>User Records</h1>
+            <a href="{% url 'crudapp:user_add' %}" class="btn btn-primary">Add User</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>SR NO.</th>
+                        <th>Name</th>
+                        <th>Photo</th>
+                        <th>Email</th>
+                        <th>Mobile Number</th>
+                        <th>Date of Birth</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ rec.name }}</td>
+                        <td><img src="{{ rec.photo.url }}" class="rounded-circle" height="50" width="50" alt="Photo"></td>
+                        <td>{{ rec.email }}</td>
+                        <td>{{ rec.mobile_number }}</td>
+                        <td>{{ rec.date_of_birth|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'crudapp:user_view' rec.pk %}" class="btn btn-info btn-sm">View</a>
+                            <a href="{% url 'crudapp:user_edit' rec.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="{% url 'crudapp:user_delete' rec.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
